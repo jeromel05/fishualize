@@ -13,3 +13,5 @@
 ^data/.~lock.fishcolors.csv#
 ^cran-comments\.md$
 ^CRAN-RELEASE$
+^python$
+^\.github$
