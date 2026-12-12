@@ -11,7 +11,7 @@ name = "fishualize"
 version = "0.1.0"
 description = "Colour palettes and silhouettes based on fish species, for matplotlib"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "GPL-2.0-only"
 authors = [
     { name = "Nina M. D. Schiettekatte", email = "nina.schiettekatte@gmail.com" },
