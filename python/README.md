@@ -12,7 +12,7 @@ palettes and produces the same colours as `fishualize::fish()` in R.
 ## Installation
 
 ```bash
-pip install "git+https://github.com/nschiett/fishualize#subdirectory=python"
+pip install "git+https://github.com/jeromel05/fishualize@python-port#subdirectory=python"
 ```
 
 It needs only NumPy and matplotlib.
