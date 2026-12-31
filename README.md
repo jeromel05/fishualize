@@ -1,340 +1,67 @@
--   [Introduction](#introduction)
--   [The color scales](#the-color-scales)
--   [Usage](#usage)
+# fishualize for Python
 
-<!-- badges: start -->
-[![Build
-Status](https://api.travis-ci.org/nschiett/fishualize.png?branch=master)](https://travis-ci.org/nschiett/fishualize)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/fishualize)](https://CRAN.R-project.org/package=fishualize)
-[![Downloads](http://cranlogs.r-pkg.org/badges/grand-total/fishualize?color=brightgreen)](https://cran.rstudio.com/package=fishualize)
-<!-- badges: end -->
+[![Tests](https://github.com/jeromel05/fishualize/actions/workflows/python.yml/badge.svg?branch=python-port)](https://github.com/jeromel05/fishualize/actions/workflows/python.yml)
 
-<img src="man/figures/fishualize_logo.png" width = 120 alt="fishflux logo"/>
+**Colour your matplotlib plots like a fish.** 175 colour palettes, each based on a fish species, plus fish silhouettes to put on your figures.
 
-Introduction
-============
+This is a Python port of the R package [fishualize](https://github.com/nschiett/fishualize) by Nina M. D. Schiettekatte, Simon J. Brandl and Jordan M. Casey. The palettes are theirs, and `fish()` gives the same colours here as in R.
 
-The [**fishualize**](http:://github.com/nschiett/fishualize) package
-provides color scales for plotting in R based on nature’s most stunning
-and colorful organisms: teleost fishes (with a few chondrichthyan
-cameos). \#TeamFish in its colorful glory.
+![Four example plots: a heat map, a scatter plot, a bar chart and a line chart, each in the colours of one fish species, two of them with a fish silhouette](python/figures/examples.png)
 
-Installation
-------------
+## Install
 
-``` r
-install.packages("fishualize")
-library(fishualize)
+```bash
+pip install "git+https://github.com/jeromel05/fishualize@python-port#subdirectory=python"
 ```
 
-or for the latest development version:
+It needs Python 3.10 or newer, and installs only NumPy and matplotlib. The port is not on PyPI: `pip install fishualize` gets a different, older package.
 
-``` r
-library(devtools)
-devtools::install_github("nschiett/fishualize", force = TRUE)
-library(fishualize)
+## Try it
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+import fishualize as fz
+
+fig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.5))
+
+# Every palette is a matplotlib colormap: "fish.<Species>", with "_r" to reverse it
+left.imshow(np.random.rand(20, 20), cmap="fish.Ostracion_cubicus")
+
+# Or take a few colours from a palette, for bars, lines or categories
+colours = fz.fish(5, option="Naso_lituratus")
+right.bar(["A", "B", "C", "D", "E"], [2, 5, 12, 14, 21], color=colours)
+
+# Add the fish itself (downloaded the first time you use it)
+fz.add_fishape("Acanthuridae", "Naso_unicornis", 0.05, 0.45, 0.65, 0.95,
+               scaled=True, ax=right, fill=colours[2])
+
+plt.show()
 ```
 
-The color scales
-================
+The [Python guide](python/README.md) covers the rest: discrete colormaps, colour cycles, silhouettes, and a table that translates each R function to Python.
 
-The package contains one scale per species, defined by five dominant
-colors. The number of fishualized species will expand over time. For a
-list of fish species that are currently available, run
-`fish_palettes()`.  
-A visual overview of the color scales can be found
-[here](https://nschiett.github.io/fishualize/articles/overview_colors.html).
+## Pick a fish
 
-To visualize a fish color palette, you can run `fishualize()` and
-specify your choice.
+`fz.fish_palettes()` lists all the names, and `fz.fishualize("Zanclus_cornutus")` shows one palette.
 
-``` r
-fishualize()
-```
+![All 175 palettes, each with the name of its species](python/figures/palettes.png)
 
-<img src="README_files/figure-markdown_github/tldr_vis-1.png" width="672" />
+Not every palette suits every plot. For values that run from low to high, choose one that goes steadily from dark to light, such as `Ostracion_whitleyi`. The palettes with many hues work better for categories.
 
-``` r
-fishualize(n = 8, option = "Hypsypops_rubicundus", end = 0.9)
-```
+## What is in this repository
 
-<img src="README_files/figure-markdown_github/tldr_vis-2.png" width="672" />
+| Folder | Contents |
+|---|---|
+| [`python/`](python) | The Python package, with its tests and examples |
+| Everything else | The original R package; see [its README](README-R.md) |
 
-Usage
-=====
+For the R package, go to [nschiett/fishualize](https://github.com/nschiett/fishualize) or its [website](https://nschiett.github.io/fishualize/).
 
-The `fish()` function produces the fish color scale based on your
-favorite species, which can be specified using ‘option’ =
-“Your\_favorite” or fish\_palettes()\[\] with the number of your species
-specified.
+## Credits and licence
 
-For base R plots, use the `fish()` function to generate a palette:
+- **Palettes and R package:** Nina M. D. Schiettekatte, Simon J. Brandl and Jordan M. Casey
+- **Silhouettes:** [fishape](https://github.com/simonjbrandl/fishape), downloaded when you use them
+- **Python port:** Jérôme Lüscher
 
-``` r
-pal <- fish(256, option = "Trimma_lantana")
-image(volcano, col = pal)
-```
-
-<img src="README_files/figure-markdown_github/tldr_base-1.png" width="672" />
-
-``` r
-pal <- fish(10, option = "Ostracion_cubicus")
-image(volcano, col = pal)
-```
-
-<img src="README_files/figure-markdown_github/tldr_base-2.png" width="672" />
-
-ggplot2
--------
-
-The package also contains color scale functions for **ggplot2** plots:
-`scale_color_fish()` and `scale_fill_fish()`.
-
-``` r
-library(ggplot2)
-library(rfishbase)
-
-# load data for plotting 
-# 1. Create list of species names currently featured in fishualize
-spp <- fishualize::fish_palettes()
-# 2. Get data on the included species from FishBase using the rfishbase package
-dt <- rfishbase::species(gsub("_"," ", spp))
-```
-
-    ## Warning: `data_frame()` is deprecated as of tibble 1.1.0.
-    ## Please use `tibble()` instead.
-    ## This warning is displayed once every 8 hours.
-    ## Call `lifecycle::last_warnings()` to see where this warning was generated.
-
-``` r
-dt$Importance = factor(dt$Importance, levels = c("highly commercial", "commercial", "minor commercial", "subsistence fisheries", "of no interest"))
-
-# plot bars with discrete colors using color scheme provided by Scarus quoyi
-ggplot(dt[!is.na(dt$Importance),]) +
-  geom_bar(aes(x = Importance, fill = Importance)) +
-  scale_fill_fish_d(option = "Scarus_quoyi") +
-  theme_bw() +
-  theme(axis.text.x= element_blank() )
-```
-
-<img src="README_files/figure-markdown_github/tldr_ggplot-1.png" width="672" />
-
-``` r
-# plot points with continuous colors provided by Hypsypops rubicundus
-ggplot(dt) +
-  geom_point(aes(x = Length, y = Vulnerability, color = Vulnerability), size = 3) +
-  scale_color_fish(option = "Hypsypops_rubicundus", direction = -1) +
-  theme_bw()
-```
-
-    ## Warning: Removed 12 rows containing missing values (geom_point).
-
-<img src="README_files/figure-markdown_github/tldr_ggplot-2.png" width="672" />
-
-``` r
-# get ecological information from FishBase
-data <- rfishbase::ecology(gsub("_"," ", spp), c("SpecCode","FeedingType", "DietTroph")) %>% 
-  dplyr::left_join( rfishbase::species(gsub("_"," ", spp)))
-
-# plot boxplots of length across feeding groups using discrete colors provided by Cirrilabrus solorensis
-ggplot(data[!is.na(data$FeedingType),]) +
-  geom_boxplot(aes(x = FeedingType, y = log(Length), fill = FeedingType )) +
-  scale_fill_fish_d(option = "Cirrhilabrus_solorensis", labels = c("invertivore", "herbivore", "carnivore", "planktivore", "omnivore")) +
-  theme_bw() +
-  theme(axis.text.x= element_blank() )
-```
-
-<img src="README_files/figure-markdown_github/tldr_ggplot-3.png" width="672" />
-
-``` r
-# examine relationships between size and trophic level with vulnerability as a continuous color scheme provided by Lepomis megalotis
-ggplot(data) +
-  geom_point(aes(x = Length, y = DietTroph, color = Vulnerability), size = 6, alpha = 0.9) +
-  scale_color_fish(option = "Lepomis_megalotis", direction = -1) +
-  theme_bw()
-```
-
-    ## Warning: Removed 192 rows containing missing values (geom_point).
-
-<img src="README_files/figure-markdown_github/tldr_ggplot-4.png" width="672" />
-
-Colors can also be used with maps. Here are several examples of discrete
-and continuous color schemes on a world-map.
-
-``` r
-library(ggplot2)
-
-#get dataset of the world's countries
-world <- rnaturalearth::ne_countries(scale = "medium", returnclass = "sf")
-
-#plot worldmap with each country's estimated population as a continuous colors scale based on the reverse colors of Whitley's Boxfish Ostracion whitleyi
-ggplot(data = world) +
-  geom_sf(aes(fill = pop_est)) +
-  scale_fill_fish(option = "Ostracion_whitleyi", direction = -1) +
-  theme_bw() +
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-1.png" width="672" />
-
-``` r
-#plot worldmap with each country's estimated gdp based on the colors of the Sailfin Tang Zebrasoma velifer
-ggplot(data = world) +
-  geom_sf(aes(fill = gdp_md_est)) +
-  scale_fill_fish(option = "Zebrasoma_velifer", trans = "sqrt") +
-  theme_bw()+
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-2.png" width="672" />
-
-``` r
-#same example as above but starting at a lighter point of the color scale
-ggplot(data = world) +
-  geom_sf(aes(fill = gdp_md_est)) +
-  scale_fill_fish(option = "Zebrasoma_velifer", trans = "sqrt", begin = 0.3, end = 1) +
-  theme_bw()+
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-3.png" width="672" />
-
-``` r
-#plot worldmap again, this time with countries colored by their respective regional affiliation using the colors of the Clown coris *Coris gaimard* and 'discrete = TRUE'
-ggplot(data = world) +
-  geom_sf(aes(fill = region_wb)) +
-  scale_fill_fish(option = "Coris_gaimard", discrete = TRUE) +
-  theme_bw()+
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-4.png" width="672" />
-
-``` r
-##same map with colors reversed
-ggplot(data = world) +
-  geom_sf(aes(fill = region_wb)) +
-  scale_fill_fish(option = "Coris_gaimard", discrete = TRUE, direction = -1) +
-  theme_bw()+
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-5.png" width="672" />
-
-``` r
-#another map with countries colored by economic status using the colors of the Mandarinfish *Synchiropus splendidus*
-ggplot(data = world) +
-  geom_sf(aes(fill = income_grp)) +
-  scale_fill_fish(option = "Synchiropus_splendidus", discrete = T, alpha = 0.8) +
-  theme_bw()+
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-6.png" width="672" />
-
-``` r
-#same map as above but with a narrower color palette in discrete values
-ggplot(data = world) +
-  geom_sf(aes(fill = income_grp)) +
-  scale_fill_fish(option = "Synchiropus_splendidus", discrete = T, alpha = 0.8, begin = 0.3, end = 1) +
-  theme_bw()+
-  theme(legend.position = "top")
-```
-
-<img src="README_files/figure-markdown_github/ggplot2-7.png" width="672" />
-
-Fish shapes
------------
-
-fishualize 2.0 enables you to add fish silhouettes to a ggplot object
-with the function `add_fishape()`. To get an overview of all available
-silhouettes, run `fishapes()`.
-
-``` r
-# Default shape
-ggplot() + add_fishape() +
-  theme_void()
-```
-
-<img src="README_files/figure-markdown_github/shapes-1.png" width="672" />
-
-``` r
-# Species are specified with family and option
-# The color and transparency of the shape is chosen with fill and alpha
-# xmin, xmax, ymin, and ymax indicate the position of the fish silhouette
- ggplot(diamonds)+
-   geom_bar(aes(cut, fill = cut)) +
-   scale_fill_fish_d(option = "Naso_lituratus") +
-   add_fishape(family = "Acanthuridae",
-               option = "Naso_unicornis",
-               xmin = 1, xmax = 3, ymin = 15000, ymax = 20000,
-               fill = fish(option = "Naso_lituratus", n = 4)[2],
-               alpha = 0.8) +
-   theme_bw()
-```
-
-<img src="README_files/figure-markdown_github/shapes-2.png" width="672" />
-
-Alternatively, you can specify the coordinates according to a relative
-scale (between 0 and 1; with scaled = TRUE). In this case, parameters
-xlim and ylim indicate the x and y limits of x and y. This is useful to
-keep the fish silhouette positioned identically across graphs with
-different scales.
-
-``` r
- ggplot(diamonds)+
-   geom_bar(aes(cut, fill = cut)) +
-   scale_fill_fish_d(option = "Naso_lituratus") +
-   add_fishape(family = "Acanthuridae",
-               option = "Naso_unicornis",
-               xmin = 0.3, xmax = 0.7, ymin = 0.8, ymax = 1,
-               scaled = TRUE,
-               xlim = c(0.5, 5.5), ylim = c(0, 21000) ,
-               fill = fish(option = "Naso_lituratus", n = 5)[3],
-               alpha = 1) +
-   theme_bw()
-```
-
-<img src="README_files/figure-markdown_github/shapes relative-1.png" width="672" />
-
-Contribute
-----------
-
-Love it? Missing your favorite species? Check out how you can contribute
-to this package
-[here](https://nschiett.github.io/fishualize/articles/contribute.html)
-
-Citation
---------
-
-To cite package `fishualize` in publications use:
-
-Nina Schiettekatte, Simon Brandl and Jordan Casey (2019). fishualize:
-Color Palettes Based on Fish Species. R package version 0.1.0.
-<https://CRAN.R-project.org/package=fishualize>
-
-A BibTeX entry for LaTeX users is
-
-@Manual{, title = {fishualize: Color Palettes Based on Fish Species},
-author = {Nina Schiettekatte and Simon Brandl and Jordan Casey}, year =
-{2019}, note = {R package version 0.1.0}, url =
-{<https://CRAN.R-project.org/package=fishualize>}, }
-
-Contributions
--------------
-
-JMC, SJB, and NMDS created the color palettes, SJB drew the fish
-silhouettes, which are freely available
-[**here**](https://github.com/simonjbrandl/fishape/tree/master/shapes).
-NMDS wrote the functions. SJB, JMC, and NMDS wrote the documentation. A
-big thanks to everyone that submitted additional color palettes via
-GitHub: Jindra Lacko, Andrew Steinkruger, Adam Smit, pomboal, anhsmith,
-Kent Sorgon, Jean-Pierre Rossi, jdittrich, amedelin, Leonardo Donato
-Nunes, tesaucier, Thais Araújo, Áthila Bertoncini Andrade
-
-Credits
--------
-
-The initial structure of this package was inspired by the `harrypotter`
-package by Alejandro Jiménez: <https://github.com/aljrico/harrypotter>
+[GPL-2](python/LICENSE), like the R package.

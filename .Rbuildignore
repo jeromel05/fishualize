@@ -9,6 +9,7 @@
 ^.travis.yml$
 ^README.Rmd$
 ^README.md$
+^README-R.md$
 ^README_files$
 ^data/.~lock.fishcolors.csv#
 ^cran-comments\.md$
